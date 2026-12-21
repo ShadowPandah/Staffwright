@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Staffwright</AssemblyName>
+    <StartupObject>StaffGenerator.StaffwrightEntry</StartupObject>
+    <Version>1.0.0</Version>
+    <TargetFramework>net9.0</TargetFramework>
+    <TargetPlatformIdentifier>Windows</TargetPlatformIdentifier>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="StaffwrightEntry.cs" />
+    <PackageReference Include="Mutagen.Bethesda" Version="0.36.3" />
+    <PackageReference Include="Mutagen.Bethesda.Synthesis" Version="0.22.1" />
+    <PackageReference Include="Mutagen.Bethesda.FormKeys.SkyrimSE" Version="2.1.0" />
+  </ItemGroup>
+  <Import Project="Build/StaffSource.targets" />
+</Project>
