@@ -1,0 +1,4 @@
+302s/^.\{96\}/&.ThenBy(x => x.Key.FormKey.ToString(), StringComparer.OrdinalIgnoreCase)/
+409s/^.\{21\}/&.OrderBy(x => x.FormKey.ToString(), StringComparer.OrdinalIgnoreCase)/
+w
+q
