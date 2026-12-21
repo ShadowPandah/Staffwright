@@ -1,0 +1,13 @@
+{
+  "Nickname": "Staffwright",
+  "Visibility": "Visible",
+  "OneLineDescription": "Generate staves from spell books with repeatable tie-breaking.",
+  "LongDescription": "AI-generated adaptation of mrudat’s StaffGenerator for Skyrim Special Edition. Uses the pinned upstream sources and consistent FormKey ordering. Requires Dragonborn and the project’s original package versions.",
+  "PreferredAutoVersioning": "Default",
+  "RequiredMods": [
+    "Dragonborn.esm"
+  ],
+  "TargetedReleases": [
+    "SkyrimSE"
+  ]
+}
