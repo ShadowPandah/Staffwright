@@ -1,0 +1,52 @@
+<Project>
+  <PropertyGroup>
+    <_StaffSourceCommit>13134f9f29aa14d121d06d18df9ba683dc919fbf</_StaffSourceCommit>
+    <_StaffPatch>$(MSBuildThisFileDirectory)../../Staffwright.patch</_StaffPatch>
+  </PropertyGroup>
+  <ItemGroup>
+    <_StaffInput Include="AutovivifyExtension.cs" ExpectedSHA="08F1A406447F7FF97DD7E73DF2150DE6D667F092BF9D4B25614916E8DDC987BF" />
+    <_StaffInput Include="Indxes.cs" ExpectedSHA="50D597C59295F09198DED46AE2537E917A6715D8B629B42106255C92A02ED663" />
+    <_StaffInput Include="IsExternalInit.cs" ExpectedSHA="A57A8690393972B11173BF71AD42AE0F38D64C42FFB7E2C967713418A9F3BEB2" />
+    <_StaffInput Include="MemoizeExtension.cs" ExpectedSHA="F9B8606FBB687330A8B8467951B741F76EF4C1F634DFC43CC6D6ED456E9D3B80" />
+    <_StaffInput Include="Program.cs" ExpectedSHA="7A1B071941E22D4876C29AB3DE5B1015007491DDC1D0589262A6594957240B30" />
+    <_StaffInput Include="Settings.cs" ExpectedSHA="18C91E7B49D18369AD2DDC589355125784C3B85E2CE766934E92772F1F7A74CA" />
+  </ItemGroup>
+  <UsingTask TaskName="StaffwrightEditProgram"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Original ParameterType="System.String" Required="true" />
+      <PatchFile ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs" Source="$(MSBuildThisFileDirectory)EditStaffProgram.cs" />
+    </Task>
+  </UsingTask>
+  <Target Name="StaffwrightPrepareSources" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_StaffWorking>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'staffwright', '$(_StaffSourceCommit)'))</_StaffWorking>
+      <_StaffFiles Condition="'$(StaffwrightUpstream)' == ''">$(_StaffWorking)upstream/</_StaffFiles>
+      <_StaffFiles Condition="'$(StaffwrightUpstream)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(StaffwrightUpstream)'))</_StaffFiles>
+      <_StaffEdited>$(_StaffWorking)Program.cs</_StaffEdited>
+    </PropertyGroup>
+    <MakeDir Directories="$(_StaffWorking)" />
+    <MakeDir Directories="$(_StaffFiles)" Condition="'$(StaffwrightUpstream)' == ''" />
+    <DownloadFile SourceUrl="https://raw.githubusercontent.com/mrudat/StaffGenerator/$(_StaffSourceCommit)/StaffGenerator/%(_StaffInput.Identity)"
+                  DestinationFolder="$(_StaffFiles)"
+                  DestinationFileName="%(_StaffInput.Identity)"
+                  Retries="2"
+                  Condition="'$(StaffwrightUpstream)' == '' and !Exists('$(_StaffFiles)%(_StaffInput.Identity)')" />
+    <VerifyFileHash File="$(_StaffFiles)%(_StaffInput.Identity)" Hash="%(_StaffInput.ExpectedSHA)" Algorithm="SHA256" />
+    <StaffwrightEditProgram Original="$(_StaffFiles)Program.cs" PatchFile="$(_StaffPatch)" Destination="$(_StaffEdited)" />
+    <VerifyFileHash File="$(_StaffEdited)" Hash="1D2A899793FF4AD97117A9A4DAA77F52015E3B9F04966AF0978DF4A2BA66AE86" Algorithm="SHA256" />
+    <ItemGroup>
+      <_StaffUnchanged Include="@(_StaffInput)" Condition="'%(_StaffInput.Identity)' != 'Program.cs'" />
+      <Compile Include="@(_StaffUnchanged->'$(_StaffFiles)%(Identity)');$(_StaffEdited)" />
+      <FileWrites Include="$(_StaffEdited)" />
+    </ItemGroup>
+  </Target>
+</Project>
